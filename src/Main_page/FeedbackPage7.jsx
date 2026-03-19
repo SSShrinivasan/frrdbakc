@@ -24,29 +24,28 @@ const handleSubmit = async () => {
   try {
     const payload = {};
 
-    // Only include WhatsApp if enabled
     if (channels.whatsapp.enabled && channels.whatsapp.number.trim()) {
-      payload.whatsapp = channels.whatsapp.number.trim();
+      payload.whatsappNumber = channels.whatsapp.number.trim();
     }
 
-    // Only include SMS if enabled
     if (channels.sms.enabled && channels.sms.number.trim()) {
-      payload.sms = channels.sms.number.trim();
+      payload.phoneNumber = channels.sms.number.trim();
     }
 
-    // Only include Email if enabled
     if (channels.email.enabled && channels.email.address.trim()) {
       payload.email = channels.email.address.trim();
     }
 
-    // Prevent empty submission
-    if (Object.keys(payload).length === 0) {
-      alert("Please select at least one channel and enter value.");
+    // optional message (backend expects it)
+    payload.message = "Feedback link sent"; 
+
+    if (Object.keys(payload).length === 1 && payload.message) {
+      alert("Please enter at least one contact detail.");
       return;
     }
 
     const response = await fetch(
-      "https://backend-poc-n70d.onrender.com/api/feedback-channels",
+      "https://backend-poc-n70d.onrender.com/whatsapp", 
       {
         method: "POST",
         headers: {
@@ -62,7 +61,7 @@ const handleSubmit = async () => {
     if (response.ok) {
       onNext();
     } else {
-      alert("Something went wrong");
+      alert(data.message || "Something went wrong");
     }
 
   } catch (error) {
